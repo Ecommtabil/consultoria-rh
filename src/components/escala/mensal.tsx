@@ -13,7 +13,7 @@ import { Card, Vazio } from './ui';
 export const escalasOptions = (id: string) => ({ queryKey: ['escalas', id], queryFn: async () => { const { data, error } = await supabase.from('escalas').select('id,atualizado_em').eq('cliente_id', id).order('id', { ascending: false }); if (error) throw error; return data ?? []; } });
 export function useSalvarEscala() {
   const { client, aberta, setAberta } = useEscala(); const qc = useQueryClient();
-  return async () => { if (!aberta) return; const { error } = await supabase.from('escalas').upsert({ cliente_id: client.id, id: aberta.id, dados: aberta.dados as unknown as Json, atualizado_em: new Date().toISOString() }); if (error) return void toast.error(error.message); setAberta({ ...aberta, sujo: false }); await qc.invalidateQueries({ queryKey: ['escalas', client.id] }); toast.success('Escala salva.'); };
+  return async () => { if (!aberta) return; const { error } = await supabase.from('escalas').upsert({ cliente_id: client.id, id: aberta.id, dados: aberta.dados as never, atualizado_em: new Date().toISOString() }); if (error) return void toast.error(error.message); setAberta({ ...aberta, sujo: false }); await qc.invalidateQueries({ queryKey: ['escalas', client.id] }); toast.success('Escala salva.'); };
 }
 export function corCodigo(e: EscalaDados, c: string) { const k = Object.keys(e.codigos).indexOf(c); return CORES_TURNO[k % CORES_TURNO.length]!; }
 export function alternarCelula(e: EscalaDados, pid: string, i: number): EscalaDados {

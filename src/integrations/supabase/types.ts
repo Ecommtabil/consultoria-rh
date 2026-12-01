@@ -24,12 +24,13 @@ export type Database = {
           email: string
           id: string
           nome: string
-          notas: Json
+          notas: NonNullable<Json>
           parecer: string
           status: string
           telefone: string
           vaga_id: string | null
         }
+        ComputedFields: never
         Insert: {
           analise?: Json | null
           arquivo_nome?: string
@@ -39,7 +40,7 @@ export type Database = {
           email?: string
           id?: string
           nome?: string
-          notas?: Json
+          notas?: NonNullable<Json>
           parecer?: string
           status?: string
           telefone?: string
@@ -54,7 +55,7 @@ export type Database = {
           email?: string
           id?: string
           nome?: string
-          notas?: Json
+          notas?: NonNullable<Json>
           parecer?: string
           status?: string
           telefone?: string
@@ -90,6 +91,7 @@ export type Database = {
           tempo_minimo_meses: number | null
           trilha: string | null
         }
+        ComputedFields: never
         Insert: {
           cargo?: string | null
           cliente_id: string
@@ -133,7 +135,7 @@ export type Database = {
           criado_em: string | null
           dia_fim: string | null
           dia_inicio: string | null
-          escala_config: Json
+          escala_config: NonNullable<Json>
           hora_entrada: string | null
           hora_saida: string | null
           id: string
@@ -149,6 +151,7 @@ export type Database = {
           valor_max_brindes: number | null
           vigencia: string | null
         }
+        ComputedFields: never
         Insert: {
           aprovado_por?: string | null
           canal_denuncias?: string | null
@@ -157,7 +160,7 @@ export type Database = {
           criado_em?: string | null
           dia_fim?: string | null
           dia_inicio?: string | null
-          escala_config?: Json
+          escala_config?: NonNullable<Json>
           hora_entrada?: string | null
           hora_saida?: string | null
           id?: string
@@ -181,7 +184,7 @@ export type Database = {
           criado_em?: string | null
           dia_fim?: string | null
           dia_inicio?: string | null
-          escala_config?: Json
+          escala_config?: NonNullable<Json>
           hora_entrada?: string | null
           hora_saida?: string | null
           id?: string
@@ -224,6 +227,7 @@ export type Database = {
           setor: string | null
           sexo: string | null
         }
+        ComputedFields: never
         Insert: {
           admissao?: string | null
           cargo?: string | null
@@ -288,6 +292,7 @@ export type Database = {
           pct_entre_steps: number | null
           steps: number | null
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           pct_entre_steps?: number | null
@@ -313,21 +318,22 @@ export type Database = {
           atualizado_em: string
           cliente_id: string
           criado_em: string
-          dados: Json
+          dados: NonNullable<Json>
           id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           cliente_id: string
           criado_em?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           id: string
         }
         Update: {
           atualizado_em?: string
           cliente_id?: string
           criado_em?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           id?: string
         }
         Relationships: [
@@ -348,6 +354,7 @@ export type Database = {
           id: string
           inicio: string
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           colaborador_id: string
@@ -379,6 +386,66 @@ export type Database = {
           },
         ]
       }
+      indicadores_mensais: {
+        Row: {
+          cliente_id: string
+          criado_em: string
+          dados: NonNullable<Json>
+          id: string
+          mes: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          id?: string
+          mes: string
+        }
+        Update: {
+          cliente_id?: string
+          criado_em?: string
+          dados?: NonNullable<Json>
+          id?: string
+          mes?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "indicadores_mensais_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      indicadores_metas: {
+        Row: {
+          atualizado_em: string
+          cliente_id: string
+          metas: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          cliente_id: string
+          metas?: NonNullable<Json>
+        }
+        Update: {
+          atualizado_em?: string
+          cliente_id?: string
+          metas?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "indicadores_metas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: true
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       postos: {
         Row: {
           cliente_id: string
@@ -389,6 +456,7 @@ export type Database = {
           posto: string | null
           turno_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           escala?: string | null
@@ -433,6 +501,7 @@ export type Database = {
           recorrencia: string | null
           situacao: string | null
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           id?: string
@@ -469,6 +538,7 @@ export type Database = {
           nome: string | null
           sigla: string | null
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           fim?: string | null
@@ -503,6 +573,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -519,17 +590,18 @@ export type Database = {
         Row: {
           cliente_id: string
           criado_em: string
-          criterios: Json
+          criterios: NonNullable<Json>
           descricao: string
           id: string
           requisitos: string
           status: string
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           cliente_id: string
           criado_em?: string
-          criterios?: Json
+          criterios?: NonNullable<Json>
           descricao?: string
           id?: string
           requisitos?: string
@@ -539,7 +611,7 @@ export type Database = {
         Update: {
           cliente_id?: string
           criado_em?: string
-          criterios?: Json
+          criterios?: NonNullable<Json>
           descricao?: string
           id?: string
           requisitos?: string
@@ -573,7 +645,7 @@ export type Database = {
         Args: { p_bundle: Json; p_cliente: string; p_modo?: string }
         Returns: undefined
       }
-      is_office_member: { Args: never; Returns: boolean }
+      is_office_member: { Args: Record<PropertyKey, never>; Returns: boolean }
       unaccent_name: { Args: { v: string }; Returns: string }
     }
     Enums: {

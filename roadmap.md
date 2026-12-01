@@ -13,6 +13,8 @@
 - [x] Código de Ética no mesmo gerador, com inclusão de artigos e capítulos.
 - [x] Cargos e salários: estrutura, matriz, trilhas e Plano (documento).
 - [x] 6 menus principais com submenus verticais (barra lateral à esquerda).
-- [ ] Conformidade trabalhista e Indicadores de RH — aguardam briefing.
+- [ ] Conformidade trabalhista — aguarda briefing.
+- [x] Indicadores de RH: painel de performance, números do mês, metas e relatório PDF.
+- [ ] Indicadores: importar números por planilha (aguarda resposta do usuário).
 - [x] Recrutamento e seleção: vagas com critérios/pesos, currículos PDF, análise por IA e laudo PDF.
 - [x] Exportar planilha de dados preenchida com os dados do cliente

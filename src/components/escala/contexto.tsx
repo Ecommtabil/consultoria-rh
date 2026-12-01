@@ -22,7 +22,7 @@ export function EscalaProvider({ client, children }: { client: Cliente; children
   const { setSaveState } = useApp();
   const [cfg, setCfg] = useState(() => lerConfig(client.escala_config)); const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const latest = useRef(cfg);
   const [aberta, setAberta] = useState<Aberta>(null);
-  async function flush() { if (timer.current) { clearTimeout(timer.current); timer.current = null; } const { error } = await supabase.from('clientes').update({ escala_config: latest.current as unknown as Json }).eq('id', client.id); if (error) { setSaveState('error'); toast.error(`Não foi possível salvar: ${error.message}`); } else setSaveState('saved'); }
+  async function flush() { if (timer.current) { clearTimeout(timer.current); timer.current = null; } const { error } = await supabase.from('clientes').update({ escala_config: latest.current as never }).eq('id', client.id); if (error) { setSaveState('error'); toast.error(`Não foi possível salvar: ${error.message}`); } else setSaveState('saved'); }
   useEffect(() => () => { if (timer.current) void flush(); }, []);
   const patchCfg = (fn: (c: EscalaConfig) => EscalaConfig) => { setCfg(c => { const n = fn(c); latest.current = n; return n; }); setSaveState('saving'); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(flush, 700); };
   const patchSetor = (s: string, p: Partial<SetorConfig>) => patchCfg(c => ({ ...c, setores: { ...c.setores, [s]: { ...(c.setores[s] ?? {}), ...p } } }));
