@@ -42,3 +42,4 @@ use the editor.
 - Recruitment: CV PDFs live in the private 'curriculos' bucket; AI analysis runs in an authenticated server function (src/lib/recrutamento/analisar.functions.ts) and weighted scoring stays pure in src/lib/recrutamento/avaliacao.ts with tests.
 - Schedule days are built by src/lib/escala/montarDia.ts as one lane per posto (pairs cover each other's lunch), so presence never exceeds postos.
 - HR indicators store raw monthly inputs as JSON per client/month (indicadores_mensais) and compute every KPI on read in src/lib/indicadores/kpis.ts (tested), so formulas and targets can change without rewriting saved data.
+- Indicator spreadsheets are one row per month parsed by the pure lerLinhas in src/lib/indicadores/planilha.ts (tested); import merges only the columns present over saved months, so a partial sheet never zeroes other inputs.

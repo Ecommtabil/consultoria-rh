@@ -15,6 +15,6 @@
 - [x] 6 menus principais com submenus verticais (barra lateral à esquerda).
 - [ ] Conformidade trabalhista — aguarda briefing.
 - [x] Indicadores de RH: painel de performance, números do mês, metas e relatório PDF.
-- [ ] Indicadores: importar números por planilha (aguarda resposta do usuário).
+- [x] Indicadores: modelo, importação com conferência e exportação por planilha.
 - [x] Recrutamento e seleção: vagas com critérios/pesos, currículos PDF, análise por IA e laudo PDF.
 - [x] Exportar planilha de dados preenchida com os dados do cliente

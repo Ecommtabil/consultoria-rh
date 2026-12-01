@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, FileDown, Pencil, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, FileDown, Pencil, Plus, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import type { Cliente } from '@/lib/governanca';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CAMPOS, GRUPOS, KPIS, ROTULO, avisos, formatar, leitura, mesLabel, metaDe, normalizar, resultados, somaMes, textoMeta, turnoverAcumulado, vazio, type CampoId, type Lancamento, type Metas as MetasT, type Resultado } from '@/lib/indicadores/kpis';
 import { relatorioIndicadores } from '@/lib/indicadores/relatorio';
+import { baixarModeloIndicadores, exportarIndicadores, lerPlanilhaIndicadores, type Leitura } from '@/lib/indicadores/planilha';
 
 type Linha = { mes: string; dados: Lancamento };
 export type AbaIndicadores = 'painel' | 'lancamentos' | 'metas';
@@ -86,6 +87,19 @@ export function Lancamentos({ client }: { client: Cliente }) {
   const qc = useQueryClient(); const { data: lancs = [], isLoading } = useLancs(client.id);
   const { data: equipe = 0 } = useQuery({ queryKey: ['indicadores-equipe', client.id], queryFn: async () => { const { count } = await supabase.from('colaboradores').select('id', { count: 'exact', head: true }).eq('cliente_id', client.id); return count ?? 0; } });
   const [edit, setEdit] = useState<Linha | null>(null); const [salvando, setSalvando] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null); const [previa, setPrevia] = useState<(Leitura & { nome: string }) | null>(null); const [importando, setImportando] = useState(false);
+  const escolher = async (f?: File) => {
+    if (!f) return;
+    try { setPrevia({ nome: f.name, ...(await lerPlanilhaIndicadores(f)) }); } catch (e) { toast.error(e instanceof Error ? e.message : 'Não foi possível ler a planilha'); }
+    if (fileRef.current) fileRef.current.value = '';
+  };
+  const importar = async () => {
+    if (!previa?.meses.length) return; setImportando(true);
+    const linhas = previa.meses.map(m => ({ cliente_id: client.id, mes: m.mes, dados: { ...(lancs.find(l => l.mes === m.mes)?.dados ?? vazio()), ...m.dados } as never }));
+    const { error } = await supabase.from('indicadores_mensais').upsert(linhas, { onConflict: 'cliente_id,mes' });
+    setImportando(false); if (error) { toast.error('Não foi possível importar a planilha'); return; }
+    toast.success(`${linhas.length} ${linhas.length === 1 ? 'mês importado' : 'meses importados'}`); setPrevia(null); setEdit(null); await qc.invalidateQueries({ queryKey: ['indicadores', client.id] });
+  };
   const ultimo = lancs[lancs.length - 1];
   const sugerir = (mes: string): Linha => {
     const existe = lancs.find(l => l.mes === mes); if (existe) return { mes, dados: { ...existe.dados } };
@@ -110,7 +124,7 @@ export function Lancamentos({ client }: { client: Cliente }) {
   return <div className="ez-stack">
     <div className="ez-card">
       <div className="ez-card-head">
-        <div><h2>Números do mês</h2><p>Informe os números de cada mês. Os indicadores são calculados sozinhos.</p></div>
+        <div><h2>Números do mês</h2><p>Digite os números de cada mês ou importe vários meses de uma planilha, logo abaixo. Os indicadores são calculados sozinhos.</p></div>
         <label className="ez-field">Mês de referência<Input type="month" value={atual.mes} onChange={e => e.target.value && setEdit(sugerir(e.target.value))} /></label>
       </div>
       {salvo && <div className="ez-alert ok"><Pencil size={16} /><p>{mesLabel(atual.mes)} já está lançado. Você está editando os números salvos.</p></div>}
@@ -119,7 +133,18 @@ export function Lancamentos({ client }: { client: Cliente }) {
       <div className="flex flex-wrap gap-2"><Button onClick={salvar} disabled={salvando}><Save />{salvo ? 'Salvar alterações' : `Salvar ${mesLabel(atual.mes)}`}</Button>{edit && <Button variant="ghost" onClick={() => setEdit(null)}><RotateCcw />Descartar</Button>}</div>
     </div>
     <div className="ez-card">
-      <div className="ez-card-head"><div><h2>Meses lançados</h2><p>{lancs.length ? `${lancs.length} ${lancs.length === 1 ? 'mês' : 'meses'} com números salvos.` : 'Nenhum mês lançado ainda.'}</p></div></div>
+      <div className="ez-card-head"><div><h2>Meses lançados</h2><p>{lancs.length ? `${lancs.length} ${lancs.length === 1 ? 'mês' : 'meses'} com números salvos.` : 'Nenhum mês lançado ainda.'}</p></div>
+        <div className="flex flex-wrap gap-2"><input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" aria-label="Arquivo da planilha de indicadores" onChange={e => escolher(e.target.files?.[0])} />
+          <Button variant="ghost" onClick={baixarModeloIndicadores}><FileDown />Baixar modelo</Button>
+          <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload />Importar planilha</Button>
+          {lancs.length > 0 && <Button variant="outline" onClick={() => exportarIndicadores(client.nome, lancs)}><FileDown />Exportar meses</Button>}</div></div>
+      {previa && <div className="rounded-xl border border-border p-4 ez-stack" style={{ gap: 12 }}>
+        <div><h3 className="text-sm font-semibold">Conferir antes de importar · {previa.nome}</h3><p className="text-xs text-muted-foreground">{previa.meses.length ? `${previa.meses.filter(m => !lancs.some(l => l.mes === m.mes)).length} ${previa.meses.filter(m => !lancs.some(l => l.mes === m.mes)).length === 1 ? 'mês novo' : 'meses novos'} e ${previa.meses.filter(m => lancs.some(l => l.mes === m.mes)).length} que substituem números já lançados.` : 'Nenhum mês válido encontrado na planilha.'}</p></div>
+        {previa.erros.map((e, n) => <div key={n} className="ez-alert warn"><AlertTriangle size={16} /><p>{e}</p></div>)}
+        {previa.meses.length > 0 && <div className="ez-table-wrap"><table className="ez-table tabular"><thead><tr><th>Mês</th><th>O que acontece</th>{CAMPOS.filter(c => previa.colunas.includes(c.id)).map(c => <th key={c.id}>{c.label}</th>)}</tr></thead>
+          <tbody>{previa.meses.map(m => <tr key={m.mes}><td>{mesLabel(m.mes)}</td><td>{lancs.some(l => l.mes === m.mes) ? <span className="ez-badge warn" style={{ marginLeft: 0 }}>Substitui</span> : <span className="ez-badge ok" style={{ marginLeft: 0 }}>Novo</span>}</td>{CAMPOS.filter(c => previa.colunas.includes(c.id)).map(c => <td key={c.id}>{(m.dados[c.id] ?? 0).toLocaleString('pt-BR')}</td>)}</tr>)}</tbody></table></div>}
+        <div className="flex flex-wrap gap-2">{previa.meses.length > 0 && <Button onClick={importar} disabled={importando}><Upload />Importar {previa.meses.length} {previa.meses.length === 1 ? 'mês' : 'meses'}</Button>}<Button variant="ghost" onClick={() => setPrevia(null)}>Cancelar</Button></div>
+      </div>}
       {isLoading ? <p className="text-sm text-muted-foreground">Carregando…</p> : lancs.length > 0 && <div className="ez-table-wrap"><table className="ez-table tabular"><thead><tr><th>Mês</th><th>Quadro</th><th>Admissões</th><th>Desligamentos</th><th>Turnover</th><th>Absenteísmo</th><th>Horas extras</th><th></th></tr></thead>
         <tbody>{[...lancs].reverse().map(l => <tr key={l.mes}><td>{mesLabel(l.mes)}</td><td>{l.dados.quadroFim}</td><td>{l.dados.admissoes}</td><td>{l.dados.desligVoluntarios + l.dados.desligInvoluntarios}</td>{['turnover', 'absenteismo', 'horasExtras'].map(id => <td key={id}>{formatar('%', KPIS.find(k => k.id === id)!.calc(l.dados))}</td>)}
           <td className="ez-row-actions"><Button variant="ghost" size="icon" aria-label={`Editar ${mesLabel(l.mes)}`} onClick={() => { setEdit({ mes: l.mes, dados: { ...l.dados } }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><Pencil /></Button><Button variant="ghost" size="icon" aria-label={`Excluir ${mesLabel(l.mes)}`} onClick={() => excluir(l.mes)}><Trash2 /></Button></td></tr>)}</tbody></table></div>}
